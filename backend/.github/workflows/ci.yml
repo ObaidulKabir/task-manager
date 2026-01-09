@@ -1,0 +1,33 @@
+name: CI
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - run: dotnet restore backend/TaskManager.sln
+      - run: dotnet build backend/TaskManager.sln --configuration Release --no-restore
+      - run: dotnet test backend/TaskManager.sln --configuration Release --no-build --collect:\"XPlat Code Coverage\"
+  deploy:
+    runs-on: ubuntu-latest
+    needs: build-test
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - run: dotnet publish backend/TaskManager.API/TaskManager.API.csproj -c Release -o backend/TaskManager.API/publish
+      - run: curl -fsSL https://railway.app/install.sh | bash
+      - run: ~/.railway/bin/railway login --token ${{ secrets.RAILWAY_TOKEN }}
+      - run: ~/.railway/bin/railway up
+        working-directory: backend/TaskManager.API
