@@ -1,0 +1,23 @@
+# Build outputs
+**/bin/
+**/obj/
+**/.vs/
+
+# User-specific files
+**/*.user
+**/*.suo
+
+# Published outputs
+**/publish/
+
+# Logs and temp
+**/*.log
+**/Temp/
+
+# Rider/VSCode
+.idea/
+.vscode/
+
+# Dotnet artifacts
+*.db
+nuget.config
